@@ -1,20 +1,19 @@
 using UnityEngine;
 
-[RequireComponent(typeof(Rigidbody2D), typeof(SpriteRenderer))]
+[RequireComponent(typeof(Rigidbody2D), typeof(SpriteRenderer), typeof(Animator))]
 public class PlayerMovement : MonoBehaviour
 {
     [SerializeField] private float speed = 5f;
     [SerializeField] private float jumpSpeed = 7f;
-    [SerializeField] private Sprite walkFrameOne;
-    [SerializeField] private Sprite walkFrameTwo;
+    [SerializeField] private Transform groundCheck;
+    [SerializeField] private LayerMask groundLayer;
 
-    private const float WalkFrameDuration = 0.125f;
+    private static readonly int Jump = Animator.StringToHash("isJumping");
+    private static readonly int Moving = Animator.StringToHash("isMoving");
 
-    private readonly ContactPoint2D[] contacts = new ContactPoint2D[8];
     private Rigidbody2D body;
     private SpriteRenderer sprite;
-    private Sprite idleSprite;
-    private float walkTime;
+    private Animator animator;
     private float moveInput;
     private bool jumpPressed;
 
@@ -22,18 +21,20 @@ public class PlayerMovement : MonoBehaviour
     {
         body = GetComponent<Rigidbody2D>();
         sprite = GetComponent<SpriteRenderer>();
-        idleSprite = sprite.sprite;
+        animator = GetComponent<Animator>();
     }
 
     private void Update()
     {
         moveInput = Input.GetAxisRaw("Horizontal");
-        jumpPressed |= Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow);
+        jumpPressed |= Input.GetButtonDown("Jump") ||
+            Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow);
 
         if (moveInput != 0f)
             sprite.flipX = moveInput < 0f;
 
-        UpdateWalkPose(Time.deltaTime);
+        animator.SetBool(Moving, moveInput != 0f && Mathf.Abs(body.linearVelocity.x) > 0.05f);
+        animator.SetBool(Jump, !IsGrounded());
     }
 
     private void FixedUpdate()
@@ -46,31 +47,9 @@ public class PlayerMovement : MonoBehaviour
         body.linearVelocity = new Vector2(moveInput * speed, verticalSpeed);
     }
 
-    private void UpdateWalkPose(float deltaTime)
-    {
-        Vector2 velocity = body.linearVelocity;
-        bool walking = moveInput != 0f && Mathf.Abs(velocity.x) > 0.05f &&
-            velocity.y <= 0.05f && IsGrounded();
-        if (!walking || !walkFrameOne || !walkFrameTwo)
-        {
-            walkTime = 0f;
-            sprite.sprite = idleSprite;
-            return;
-        }
-
-        sprite.sprite = walkTime < WalkFrameDuration ? walkFrameOne : walkFrameTwo;
-        walkTime = Mathf.Repeat(walkTime + deltaTime, 2f * WalkFrameDuration);
-    }
-
     private bool IsGrounded()
     {
-        int count = body.GetContacts(contacts);
-        for (int i = 0; i < count; i++)
-        {
-            if (contacts[i].normal.y > 0.5f)
-                return true;
-        }
-
-        return false;
+        return body.linearVelocity.y <= 0.05f && groundCheck &&
+            Physics2D.OverlapCircle(groundCheck.position, 0.1f, groundLayer);
     }
 }
