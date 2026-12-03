@@ -8,8 +8,14 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private Transform groundCheck;
     [SerializeField] private LayerMask groundLayer;
 
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] private AudioClip jumpSound;
+
     private static readonly int Jump = Animator.StringToHash("isJumping");
     private static readonly int Moving = Animator.StringToHash("isMoving");
+
+    private static readonly int Sliding = Animator.StringToHash("isSliding");
+    private static readonly int FacingBack = Animator.StringToHash("isFacingBack");
 
     private Rigidbody2D body;
     private SpriteRenderer sprite;
@@ -34,14 +40,24 @@ public class PlayerMovement : MonoBehaviour
             sprite.flipX = moveInput < 0f;
 
         animator.SetBool(Moving, moveInput != 0f && Mathf.Abs(body.linearVelocity.x) > 0.05f);
-        animator.SetBool(Jump, !IsGrounded());
+        bool grounded = IsGrounded();
+        animator.SetBool(Jump, !grounded);
+        bool downHeld = Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow);
+        bool groundedPose = grounded && !jumpPressed && downHeld;
+        animator.SetBool(FacingBack, groundedPose && moveInput == 0f);
+        animator.SetBool(Sliding, groundedPose && moveInput != 0f &&
+            Mathf.Abs(body.linearVelocity.x) > 0.05f);
     }
 
     private void FixedUpdate()
     {
         float verticalSpeed = body.linearVelocity.y;
         if (jumpPressed && IsGrounded())
+        {
             verticalSpeed = jumpSpeed;
+            if (audioSource && jumpSound)
+                audioSource.PlayOneShot(jumpSound);
+        }
 
         jumpPressed = false;
         body.linearVelocity = new Vector2(moveInput * speed, verticalSpeed);
