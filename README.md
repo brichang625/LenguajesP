@@ -4,6 +4,12 @@ Materia: Lenguajes de Programación | Periodo: 2026-2 | Estado: En desarrollo
 
 ## Capturas / Demo
 
+Capturas de una ejecución local. Para probar la pantalla final se activó `PlayerVitals.LoseAllHealth()` en una copia temporal del juego.
+
+![Partida en Unity](docs/screenshots/main.png)
+
+![Fin de partida](docs/screenshots/fin.png)
+
 Mueve al personaje con las flechas, salta con W y recoge una moneda. Prueba una caída y comprueba que aparece el panel de fin de partida. Pulsa R para reiniciar.
 
 ## Funcionalidad
@@ -29,8 +35,8 @@ En Unity Hub añade la carpeta clonada y elige el editor 6000.6.9f1. Abre `Asset
 
 | Indicador | Valor |
 |---|---:|
-| [Commits totales](https://github.com/brichang625/LenguajesP/commits/main/) | 6 |
-| [Issues](https://github.com/brichang625/LenguajesP/issues?q=is%3Aissue) / [PRs fusionados](https://github.com/brichang625/LenguajesP/pulls?q=is%3Apr+is%3Amerged) | 0 / 1 |
+| [Commits totales](https://github.com/brichang625/LenguajesP/commits/main/) | 7 |
+| [Issues](https://github.com/brichang625/LenguajesP/issues?q=is%3Aissue) / [PRs fusionados](https://github.com/brichang625/LenguajesP/pulls?q=is%3Apr+is%3Amerged) | 0 / 2 |
 | Cobertura de pruebas | Sin medir |
 | Última actualización | 2026-12-17 |
 
